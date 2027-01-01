@@ -1,0 +1,1238 @@
+% ============================================================
+%  Rapport de projet — Étape 17
+%  Gestion des stages en entreprise (Spring Boot 3.5 + Angular 17)
+%
+%  Compilation : latexmk -pdf rapport-projet.tex
+%                (ou pdflatex rapport-projet.tex, deux fois)
+%  Images attendues dans ./img (fournies avec ce dossier).
+%
+%  Aucune affirmation n'est inventée : hashes Git, résultats de tests,
+%  défauts corrigés et limites proviennent du dépôt réellement remis.
+%  Corps du rapport : 15 à 20 pages, annexes non comprises.
+% ============================================================
+\documentclass[12pt,a4paper,oneside]{report}
+
+% --- Encodage et langue -------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\IfFileExists{lmodern.sty}{\usepackage{lmodern}}{}
+
+% --- Mise en page -------------------------------------------------------
+\usepackage[top=2.5cm,bottom=2.5cm,left=2.5cm,right=2.5cm]{geometry}
+\usepackage{setspace}
+\usepackage{textcomp}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{enumitem}
+\usepackage{amsmath}
+
+% --- Images et figures --------------------------------------------------
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\graphicspath{{img/}}
+\captionsetup[figure]{font=small,labelfont=bf,justification=centering,singlelinecheck=false,skip=8pt}
+\captionsetup[table]{font=small,labelfont=bf,justification=centering,singlelinecheck=false,skip=6pt}
+
+% Paquetages optionnels : dégradés proprement s'ils manquent (TeX Live minimal)
+\IfFileExists{placeins.sty}{\usepackage{placeins}}{\newcommand{\FloatBarrier}{\par\bigskip}}
+\IfFileExists{needspace.sty}{\usepackage{needspace}}{}
+
+% --- Couleurs -----------------------------------------------------------
+\IfFileExists{colortbl.sty}{%
+  \usepackage[table]{xcolor}%
+  \newcommand{\entete}[1]{\rowcolor{headgray}\textbf{#1}}%
+}{%
+  \usepackage{xcolor}%
+  \newcommand{\entete}[1]{\textbf{#1}}%
+}
+\definecolor{iitblue}{RGB}{25,75,140}
+\definecolor{iitgold}{RGB}{245,190,20}
+\definecolor{headgray}{RGB}{232,238,246}
+
+% --- Titres -------------------------------------------------------------
+\IfFileExists{titlesec.sty}{%
+  \usepackage{titlesec}
+  \titleformat{\chapter}[display]{\normalfont\huge\bfseries\centering}{\chaptername\ \thechapter}{20pt}{\Huge}
+  \titleformat{\section}{\normalfont\Large\bfseries\color{iitblue}}{\thesection}{1em}{}
+  \titleformat{\subsection}{\normalfont\large\bfseries}{\thesubsection}{1em}{}
+  \titlespacing*{\chapter}{0pt}{0pt}{28pt}
+}{}
+
+% --- En-têtes et pieds de page ------------------------------------------
+\usepackage{fancyhdr}
+\setlength{\headheight}{15pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\nouppercase{\leftmark}}
+\fancyfoot[R]{\textbf{\thepage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[R]{\textbf{\thepage}}%
+  \renewcommand{\headrulewidth}{0pt}\renewcommand{\footrulewidth}{0pt}}
+
+% --- Références et liens ------------------------------------------------
+\IfFileExists{varioref.sty}{\usepackage[french]{varioref}}{}
+\usepackage[colorlinks=true,linkcolor=iitblue,citecolor=iitblue,urlcolor=iitblue,%
+            bookmarksopen=true,pdfstartview=FitH]{hyperref}
+\hypersetup{
+  pdftitle={Gestion des stages en entreprise — rapport de projet},
+  pdfauthor={Med Aziz Essid, Jecem Ben Slama},
+  pdfsubject={Rapport de projet — Mini-projet Spring Boot},
+  pdfkeywords={Spring Boot, Angular, Thymeleaf, Docker, UML, stages}
+}
+
+% --- Blocs de code ------------------------------------------------------
+% Aucun environnement « code » maison : verbatim scanne littéralement
+% \end{verbatim} et ne peut donc pas être encapsulé dans \newenvironment.
+% Les blocs utilisent directement {\small\begin{verbatim}...\end{verbatim}}.
+
+\begin{document}
+
+% ============================ PAGE DE GARDE ============================
+\thispagestyle{empty}
+\begin{center}
+  {\large Université Nord Américaine Privée\par}
+  {\large IIT — Sfax, Tunisie\par}
+  \vspace{0.4cm}
+  {\color{iitgold}\rule{0.55\textwidth}{1.2pt}}
+  \vspace{1.2cm}
+
+  {\Large\bfseries Rapport de projet\par}
+  \vspace{0.3cm}
+  {\large Mini-projet Spring Boot\par}
+  \vspace{1.6cm}
+
+  {\LARGE\bfseries\color{iitblue} Suivi des stages en entreprise\par}
+  \vspace{0.5cm}
+  {\large Application Spring Boot 3.5 et Angular 17,\par}
+  {\large double rendu serveur (Thymeleaf) et client (SPA),\par}
+  {\large déploiement Docker Compose\par}
+
+  \vspace{1.6cm}
+  {\color{iitgold}\rule{0.55\textwidth}{1.2pt}}
+  \vspace{1.6cm}
+
+  {\large\bfseries Réalisé par\par}
+  \vspace{0.2cm}
+  {\large Med Aziz Essid\par}
+  {\large Jecem Ben Slama\par}
+  \vspace{1.2cm}
+  {\large\bfseries Encadrant\par}
+  \vspace{0.2cm}
+  {\large \dotfill\ \dotfill\par}   % à compléter
+  \vfill
+  {\large Année universitaire 2025 -- 2026\par}
+\end{center}
+\clearpage
+
+% ========================= PARTIE PRÉLIMINAIRE =========================
+\pagenumbering{roman}
+\pagestyle{fancy}
+
+\chapter*{Résumé}
+\addcontentsline{toc}{chapter}{Résumé}
+Le dépôt initial gérait surtout les sujets de PFE, les candidatures, les groupes et les
+affectations. Le travail présenté ici ajoute le parcours de \textbf{stage en entreprise}
+comme objet métier central, sans supprimer les fonctions existantes : entités et
+énumérations dédiées, repositories, services à règles centralisées, API REST sous JWT et
+pages Thymeleaf sous session, le tout servi par un seul \texttt{compose.yaml}. La version
+remise comprend \textbf{119 tests backend} et \textbf{15 spécifications Angular}, tous
+passants au 21 novembre 2026, sept diagrammes UML commentés et une documentation
+d'installation. Les limites connues sont documentées au
+chapitre~\ref{chap:conclusion} plutôt que masquées.
+
+\vspace{0.5cm}
+\noindent\textbf{Mots-clés :} Spring Boot, Angular, Thymeleaf, Spring Security, JWT, CSRF,
+JPA, Flyway, MySQL, MapStruct, Docker Compose, PlantUML, SOLID.
+
+\clearpage
+\tableofcontents
+\clearpage
+\listoffigures
+\clearpage
+\listoftables
+\clearpage
+
+\pagenumbering{arabic}
+\pagestyle{fancy}
+
+% ============================ INTRODUCTION =============================
+\chapter*{Introduction générale}
+\addcontentsline{toc}{chapter}{Introduction générale}
+
+L'énoncé \emph{Mini-projet-Spring-Boot} demande une application de suivi des stages
+universitaires servant deux publics techniques distincts : un navigateur JavaScript moderne
+consommant une API JSON, et un accès web simple fonctionnant sans JavaScript. Le dépôt de
+départ contenait déjà un backend Spring Boot/JPA/REST et un client Angular, mais son modèle
+était centré sur les sujets PFE, les candidatures, les groupes et les affectations : le
+stage en entreprise --- ses étapes, ses déclarations d'avancement, ses observations, ses
+livrables et ses réunions --- restait à construire.
+
+Le travail a été mené en huit phases, du cadrage des règles métier jusqu'à la remise. Cette
+organisation a permis de mener en parallèle trois tranches qui ne se marchent pas sur les
+pieds --- métier et persistance, API et client riche, rendu serveur --- chacune livrée sur
+sa propre branche de fonctionnalité.
+
+Deux contraintes ont guidé toutes les décisions. D'abord \textbf{ne rien détruire} : aucune
+classe existante n'a été supprimée au seul motif qu'elle ne figure pas dans l'énoncé, et le
+module PFE reste disponible comme fonction annexe. Ensuite \textbf{ne rien revendiquer qui
+ne soit livré} : chaque affirmation de ce rapport (correspondances d'API, résultats de
+tests, comportement Docker, organisation Git) est vérifiable dans le dépôt, et les fonctions
+inachevées sont décrites comme des limites connues.
+
+Le chapitre~\ref{chap:cdc} fixe le cahier des charges, le chapitre~\ref{chap:archi}
+l'architecture et les décisions SOLID, le chapitre~\ref{chap:uml} commente les sept
+diagrammes UML, le chapitre~\ref{chap:real} décrit la réalisation, le
+chapitre~\ref{chap:collab} l'organisation GitHub réelle et le chapitre~\ref{chap:tests} les
+tests et le déploiement. Le chapitre~\ref{chap:conclusion} conclut et liste les limites.
+
+% ======================= CHAPITRE 1 : CAHIER DES CHARGES ===============
+\chapter{Cahier des charges}
+\label{chap:cdc}
+
+\section{Contexte et objectifs}
+
+Le service des stages doit suivre, pour chaque étudiant, un stage en entreprise encadré par
+un enseignant : période, étapes attendues, déclarations d'avancement, observations,
+livrables et réunions de suivi. Le dépôt existant ne portait aucune de ces notions
+explicitement ; l'affectation d'un groupe à un sujet PFE y jouait un rôle proche mais
+ambigu. L'objectif est donc de \textbf{créer le concept dédié \texttt{Stage}} et son suivi,
+en réutilisant les idées utiles de l'existant (statuts, progression, réunions, fichiers,
+notifications) sans détourner les tables PFE. Trois objectifs secondaires découlent de
+l'énoncé : exposer le parcours en \textbf{API REST JSON} pour le client Angular ; offrir un
+\textbf{parcours web rendu côté serveur} accessible sans JavaScript ; rendre l'ensemble
+\textbf{installable en une commande} via Docker Compose, sans secret dans le dépôt ni dans
+les images.
+
+\section{Acteurs}
+
+Trois rôles, portés par l'énumération \texttt{Role} livrée (\texttt{ADMIN\_IT},
+\texttt{ENSEIGNANT}, \texttt{ETUDIANT}), structurent tous les droits. Le
+tableau~\ref{tab:acteur-action} est le tableau acteur/action demandé par l'étape 1 du guide :
+il a servi de référence unique aux trois tranches de développement.
+
+\begin{table}[htbp]
+\centering
+\caption{Matrice acteur / action du parcours de stage}
+\label{tab:acteur-action}
+\small
+\begin{tabularx}{\textwidth}{|l|X|}
+\hline
+\entete{Action} & \entete{Droits réels implémentés} \\
+\hline
+Créer, modifier, activer / désactiver une entreprise & Administrateur uniquement \\
+\hline
+Affecter un stage (étudiant, encadrant, entreprise, période) et définir ses étapes
+ordonnées & Administrateur uniquement \\
+\hline
+Consulter les statistiques globales & Administrateur uniquement \\
+\hline
+Changer le statut d'un stage & Administrateur ou enseignant \\
+\hline
+Consulter un stage et son historique & Les trois rôles, mais seulement les stages auxquels
+  l'utilisateur est lié (l'administrateur voit tout) \\
+\hline
+Déclarer un avancement (brouillon ou transmis), soumettre une étape, ajouter un livrable
+& Étudiant propriétaire du stage \\
+\hline
+Décider d'une déclaration ou d'une étape (validation, correction commentée), publier une
+observation & Enseignant affecté \\
+\hline
+Consulter les observations & Les parties liées, filtrées par le drapeau de visibilité
+étudiant \\
+\hline
+Proposer une réunion & Étudiant ou enseignant \\
+\hline
+Confirmer / refuser une réunion & Le destinataire uniquement (le créateur ne peut pas
+répondre à sa propre proposition) \\
+\hline
+Annuler une réunion confirmée & L'encadrant affecté uniquement \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section{Règles de cardinalité retenues}
+
+Le premier choix de cadrage portait sur la titularité du stage : un stage appartient-il à un
+étudiant ou à un groupe ? Le sujet parlant du suivi des étudiants, le \textbf{modèle
+individuel} a été retenu : un stage relie exactement un étudiant, un enseignant encadrant et
+une entreprise. Le co-encadrement n'est pas couvert (limite déclarée au
+chapitre~\ref{chap:conclusion}). Les cardinalités validées sont :
+\texttt{Etudiant} $1 \rightarrow 0..n$ \texttt{Stage}, avec \textbf{un seul stage actif à la
+fois} (le chevauchement de périodes est refusé) ; \texttt{Stage} $1 \rightarrow 0..n$
+\texttt{StageStep} avec unicité de \texttt{(stage\_id, ordre)} imposée en base ;
+\texttt{Stage} $1 \rightarrow 0..n$ pour \texttt{StageProgressUpdate},
+\texttt{StageObservation}, \texttt{StageDeliverable}, \texttt{StageMeeting} et
+\texttt{StageStatusHistory} ; \texttt{Entreprise} $1 \rightarrow 0..n$ \texttt{Stage}, une
+entreprise inactive ne pouvant pas recevoir de nouveau stage ; \texttt{Enseignant}
+$1 \rightarrow 0..n$ \texttt{Stage} en tant qu'encadrant affecté.
+
+Les objets qui n'ont de sens qu'à l'intérieur d'un stage sont détenus en \textbf{composition}
+JPA (\texttt{cascade = ALL}, \texttt{orphanRemoval = true}) : supprimer un stage supprime
+cohérentement ses enfants et aucun orphelin ne subsiste. Acteurs et entreprise restent des
+associations obligatoires, car ils existent indépendamment du stage.
+
+\section{Exigences fonctionnelles}
+
+\begin{enumerate}[leftmargin=1.8em]
+  \item \textbf{Cycle de vie du stage} : \texttt{PLANNED} $\rightarrow$
+        \texttt{IN\_PROGRESS} $\rightarrow$ \texttt{COMPLETED} ; un stage \texttt{PLANNED} ou
+        \texttt{IN\_PROGRESS} peut passer à \texttt{CANCELLED} avec un \textbf{motif
+        obligatoire}. Toute transition illégale est refusée en conflit et chaque changement
+        est horodaté dans \texttt{StageStatusHistory}.
+  \item \textbf{Cycle de vie d'une étape} : \texttt{NOT\_STARTED} $\rightarrow$
+        \texttt{SUBMITTED} $\rightarrow$ \texttt{VALIDATED} ou \texttt{NEEDS\_CORRECTION} ;
+        commentaire obligatoire pour une correction ; soumission refusée hors stage
+        \texttt{IN\_PROGRESS} ; aucune étape ajoutée après le démarrage du stage.
+  \item \textbf{Déclarations d'avancement} : brouillon ou transmis ; une déclaration
+        transmise n'est plus modifiable ; la resoumission efface le retour de l'enseignant ;
+        l'intitulé est normalisé (blancs superflus retirés) avant persistance.
+  \item \textbf{Réunions} : seul le destinataire répond ; un créneau situé à moins de
+        60 minutes d'une réunion existante est refusé.
+  \item \textbf{Observations} : type (observation ou recommandation) et drapeau de visibilité
+        étudiant ; les observations non visibles sont filtrées côté étudiant.
+  \item \textbf{Entreprises} : raison sociale, adresse, contact (nom et courriel)
+        obligatoires ; secteur d'activité et téléphone facultatifs ; désactivation sans
+        suppression.
+  \item \textbf{Validations à la création d'un stage} : période cohérente
+        (\texttt{dateFinPrevue} après \texttt{dateDebutPrevue}), entreprise active, comptes
+        actifs, absence de chevauchement avec un stage actif de l'étudiant.
+  \item \textbf{Double rendu} : parcours SSR (connexion, liste, détail, dépôt d'un
+        avancement) et parcours CSR (écrans stages et entreprises, statistiques).
+\end{enumerate}
+
+\section{Exigences non fonctionnelles}
+
+\textbf{Sécurité} : aucune donnée exposée sans autorisation vérifiée côté serveur, les gardes
+Angular n'étant jamais traités comme une frontière de sécurité ; mots de passe hachés
+(BCrypt) ; aucun secret dans \texttt{compose.yaml}, les \texttt{Dockerfile}, le code ou le
+dépôt. \textbf{Persistance reproductible} : migrations Flyway versionnées, Hibernate en
+\texttt{validate} pour la livraison. \textbf{Testabilité} : les tests s'exécutent sans MySQL,
+sans \texttt{.env} et sans réseau. \textbf{Exploitation} : conteneur backend en utilisateur
+non root, healthchecks Docker, volumes nommés, unique point d'entrée nginx.
+\textbf{Traçabilité} : réponses enveloppées dans un format commun, codes d'erreur énumérés,
+historique de statuts conservé.
+
+\section{Périmètre : sort du module PFE}
+
+Les fonctions PFE (sujets, candidatures, groupes, affectations, messagerie, fichiers,
+rendez-vous, chatbot) \textbf{restent disponibles comme module distinct} : ni supprimées, ni
+présentées comme le parcours de stage. \texttt{Sujet}, \texttt{Candidature}, \texttt{Groupe}
+et \texttt{Affectation} sont conservés tels quels et aucune de leurs tables n'est détournée.
+\texttt{Task} a inspiré \texttt{StageStep} et \texttt{StageProgressUpdate}, mais ce sont des
+entités dédiées avec leurs propres tables. \texttt{RendezVous} (PFE) coexiste avec
+\texttt{StageMeeting} (stage) : les rappels par courriel et les invitations \texttt{.ics}
+ciblent les affectations PFE, pas les réunions de stage. Côté Angular, les routes livrées sont
+\texttt{/login}, \texttt{/stages}, \texttt{/stages/:id}, \texttt{/entreprises} et
+\texttt{/users} ; les modules remplacés ont été retirés du client tandis que leurs endpoints
+backend subsistent.
+
+% ======================= CHAPITRE 2 : ARCHITECTURE =====================
+\chapter{Architecture logicielle}
+\label{chap:archi}
+
+\section{Style architectural}
+
+L'application suit une \textbf{architecture en couches} dont les dépendances pointent vers
+l'intérieur : la présentation dépend des services, les services dépendent du domaine et des
+repositories, et l'infrastructure (sécurité, mappage, configuration) s'appuie sur le domaine
+sans que l'inverse ne se produise. Une seule base de code backend sert deux rendus : un
+\textbf{CSR} (API JSON stateless sous \texttt{/api/**}, consommée par la SPA Angular 17) et
+un \textbf{SSR} (pages Thymeleaf sous \texttt{/web/**}, avec session HTTP et protection
+CSRF). Les deux partagent exactement la même couche métier : c'est le point d'architecture le
+plus structurant du projet, aucune règle n'étant dupliquée entre les deux rendus.
+
+\section{Découpage en paquetages}
+
+Le paquetage racine est \texttt{com.iit.internship\_manager}
+(tableau~\ref{tab:paquetages}). Le nom \texttt{infrastucture}, orthographe d'origine, est
+conservé tel quel : le guide interdit de renommer une classe au seul motif qu'elle ne figure
+pas dans l'énoncé.
+
+\begin{table}[htbp]
+\centering
+\caption{Paquetages du backend et responsabilité de chacun}
+\label{tab:paquetages}
+\small
+\begin{tabularx}{\textwidth}{|l|X|}
+\hline
+\entete{Paquetage} & \entete{Contenu et rôle} \\
+\hline
+\texttt{domain.models} & 21 entités JPA, dont les 8 du parcours de stage \\
+\texttt{domain.enums} & 21 énumérations (statuts, rôles, types, codes d'erreur) \\
+\texttt{domain.exceptions} & exceptions métier portant un \texttt{ErrorCode} \\
+\hline
+\texttt{repositories} & interfaces Spring Data JPA et requêtes dérivées \\
+\texttt{services.interfaces} & contrats consommés par les contrôleurs \\
+\texttt{services} & implémentations Spring (\texttt{@Service}, \texttt{@Transactional}) \\
+\hline
+\texttt{web.controllers} & contrôleurs REST (\texttt{/api/**}) \\
+\texttt{web.mvc} & contrôleurs Thymeleaf (\texttt{/web/**}) \\
+\texttt{web.dtos} & requêtes et réponses, sans entité JPA exposée \\
+\texttt{web} & \texttt{GlobalExceptionHandler} : traduction des erreurs en JSON \\
+\hline
+\texttt{infrastucture.security} & deux chaînes de filtres, filtre JWT, \texttt{JwtUtils},
+  points d'entrée 401/403 \\
+\texttt{infrastucture.mappers} & mappers MapStruct entité $\rightarrow$ DTO \\
+\texttt{infrastucture.config} & CORS, stockage de fichiers, \texttt{DatabaseSeeder},
+  WebSocket \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section{Décisions SOLID}
+
+\textbf{S --- Responsabilité unique.} Chaque service ne porte qu'une famille de règles :
+\texttt{StageServiceImpl} le cycle de vie et l'affectation, \texttt{StageProgressService} les
+déclarations, \texttt{StageMeetingService} les réunions, \texttt{StageObservationService} les
+observations, \texttt{StageDeliverableService} les livrables,
+\texttt{StageStatisticsService} les agrégats, \texttt{StageAccessService} les autorisations.
+Un contrôleur ne contient aucune règle métier : il traduit la requête, appelle le service et
+enveloppe la réponse.
+
+\textbf{O --- Ouverture / fermeture.} Les statuts sont des \textbf{énumérations} et non des
+chaînes libres : ajouter un état suppose de modifier l'énumération, ce qui fait échouer la
+compilation partout où un branchement devient incomplet, au lieu de laisser une valeur
+illégale se persister. Les transitions sont exprimées par des méthodes du domaine
+(\texttt{Stage.demarrer()}, \texttt{Stage.validatePeriod()}), si bien qu'un nouveau parcours
+s'ajoute sans réécrire les contrôleurs.
+
+\textbf{L --- Substitution de Liskov.} L'héritage \texttt{Utilisateur} $\rightarrow$
+\texttt{Etudiant} / \texttt{Enseignant} / \texttt{AdminIT} utilise la stratégie
+\texttt{JOINED}, qui reproduit le schéma Flyway livré (une table partagée
+\texttt{utilisateurs} plus une table par rôle). N'importe quel sous-type se charge via un
+seul \texttt{UserRepository}, et Spring Security authentifie les trois rôles par le même
+chemin, sans test de type dispersé.
+
+\textbf{I --- Ségrégation des interfaces.} Les contrats sont découpés par besoin du
+consommateur : \texttt{IStageService}, \texttt{IStageProgressService},
+\texttt{IStageAccessService}, \texttt{ISecurityContext}, \texttt{IFileStorageService}. Un
+contrôleur de réunions ne reçoit pas l'interface d'un service de statistiques, et le stockage
+de fichiers peut changer de support (objet, S3) sans toucher aux services.
+
+\textbf{D --- Inversion des dépendances.} C'est la décision la plus utile au projet : les
+contrôleurs --- REST \emph{et} Thymeleaf --- ne dépendent que d'\textbf{interfaces}. Deux
+conséquences vérifiables : \texttt{IStageAccessService} concentre toutes les décisions
+d'autorisation (\texttt{requireStage}, \texttt{requireAccessibleStage}, \texttt{assertCanView},
+\texttt{requireStudentOwner}), écrites une seule fois et appliquées à l'identique par les deux
+rendus ; et 82 des 119 tests backend sont des tests unitaires Mockito injectant des doubles
+de ces interfaces, sans démarrer Spring ni de base de données.
+
+\section{Deux frontières d'authentification}
+
+Les deux rendus ont des exigences incompatibles : le SSR a besoin d'une session et de la
+protection CSRF, l'API JSON doit rester stateless pour être répliquée. Les fusionner
+reviendrait à désactiver CSRF là où elle protège réellement. Deux chaînes de filtres distinctes
+ont donc été configurées (tableau~\ref{tab:chaines}).
+
+\begin{table}[htbp]
+\centering
+\caption{Les deux chaînes de filtres Spring Security livrées}
+\label{tab:chaines}
+\small
+\begin{tabularx}{\textwidth}{|l|l|X|l|}
+\hline
+\entete{Chaîne} & \entete{Chemins} & \entete{Mécanisme} & \entete{CSRF} \\
+\hline
+\texttt{@Order(1)} & \texttt{/web/**} & form-login, session HTTP,
+  \texttt{UsernamePasswordAuthenticationFilter} & actif \\
+\hline
+\texttt{@Order(2)} & tout le reste & JWT stateless (\texttt{Authorization: Bearer}),
+  \texttt{JwtAuthenticationFilter} & désactivé \\
+\hline
+\end{tabularx}
+\end{table}
+
+Sont publics : \texttt{/api/auth/login}, \texttt{/ws-endpoint/**},
+\texttt{GET /api/users/*/photo}, \texttt{/actuator/health} et \texttt{/error}. Un jeton JWT
+n'ouvre pas une page SSR et une session SSR n'authentifie pas un appel API : les deux
+frontières sont réellement étanches, ce que
+\texttt{SecurityFilterChainRoutingIntegrationTest} vérifie derrière un Tomcat embarqué. Le
+maillon \texttt{/error} permis sur la chaîne 2 corrige un défaut réel : un rejet CSRF sous
+\texttt{/web/**} est signalé par \texttt{response.sendError(403)}, ce qui déclenche un forward
+\texttt{ERROR} que \texttt{FilterChainProxy} rejoue ; sans cette règle, la chaîne JWT
+interceptait ce forward et remplaçait le 403 d'origine par un 401 trompeur.
+
+\section{Choix techniques}
+
+\begin{table}[htbp]
+\centering
+\caption{Choix techniques et justification}
+\label{tab:tech}
+\small
+\begin{tabularx}{\textwidth}{|l|l|X|}
+\hline
+\entete{Élément} & \entete{Version} & \entete{Justification} \\
+\hline
+Spring Boot & 3.5.14 & socle livré, build Java 17 \\
+Spring Data JPA / Flyway & fournis & persistance \texttt{validate} en livraison ; migrations
+  versionnées et baseline des bases existantes \\
+\hline
+MySQL / H2 & 8.4 & base cible ; H2 en mode MySQL pour les tests \\
+Spring Security + JJWT & fournis & BCrypt, deux chaînes, jetons signés \\
+\hline
+MapStruct & fourni & mappage entité $\rightarrow$ DTO généré à la compilation : aucune
+  réflexion au runtime, une erreur de mappage est une erreur de build \\
+\hline
+Thymeleaf / Angular & fourni / 17.3 & rendu serveur sans JavaScript ; client CSR en
+  composants standalone et signaux \\
+GSAP / lucide-angular & 3.15.1 / 1.0.0 & transitions d'interface et iconographie \\
+\hline
+Docker + Compose & 29.8 / v5.5 & stack reproductible en une commande \\
+PlantUML & 1.2026.10 & diagrammes versionnés (\texttt{!pragma layout smetana}, sans
+  Graphviz) \\
+\hline
+\end{tabularx}
+\end{table}
+
+Les relations JPA sont \texttt{LAZY} et les données nécessaires sont chargées explicitement ;
+\texttt{@Data} de Lombok n'est pas utilisé sur les entités à relations bidirectionnelles, car
+\texttt{equals}/\texttt{toString} peuvent boucler ou charger trop de données.
+
+% ========================= CHAPITRE 3 : UML ============================
+\chapter{Conception UML commentée}
+\label{chap:uml}
+
+Les sept diagrammes sont produits par PlantUML 1.2026.10 à partir de sources \texttt{.puml}
+versionnées dans \texttt{docs/uml/}. Chacun représente le code \textbf{réellement livré} et non
+une intention de conception : noms de paquetages, de classes, de méthodes et de requêtes
+proviennent d'un inventaire du dépôt. Chaque export porte sa légende de notation. Les
+commentaires ci-dessous distinguent ce qui est représenté de la raison pour laquelle cette
+conception a été retenue.
+
+\section{Diagramme de paquetages}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\textwidth]{packages.png}
+\caption{Diagramme de paquetages du backend (\texttt{com.iit.internship\_manager})}
+\label{fig:packages}
+\end{figure}
+
+\textbf{Représenté} (figure~\ref{fig:packages}) : l'arborescence réelle --- \texttt{web}
+(\texttt{controllers}, \texttt{mvc}, \texttt{dtos}, \texttt{GlobalExceptionHandler}),
+\texttt{services} (implémentations et sous-paquetages \texttt{interfaces},
+\texttt{registration}, \texttt{updateUser}), \texttt{domain} (\texttt{models}, \texttt{enums},
+\texttt{exceptions}), \texttt{repositories} et \texttt{infrastucture} (\texttt{security},
+\texttt{mappers}, \texttt{config}) --- et le sens des dépendances de compilation.
+\textbf{Retenu parce que} les dépendances pointent vers l'intérieur et que l'infrastructure ne
+dépend jamais de la présentation ; \texttt{services.interfaces} isole les contrats, un
+contrôleur ne connaissant jamais une implémentation ; la séparation \texttt{web.controllers} /
+\texttt{web.mvc} matérialise les deux rendus qui partagent la même couche métier.
+
+\section{Classes --- couche domaine}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.9\textwidth]{classes-domaine.png}
+\caption{Diagramme de classes de la couche domaine (agrégat \texttt{Stage})}
+\label{fig:classes-domaine}
+\end{figure}
+
+\textbf{Représenté} (figure~\ref{fig:classes-domaine}) : la classe abstraite
+\texttt{Utilisateur} (héritage \texttt{JOINED}, colonne discriminante \texttt{user\_type})
+spécialisée en \texttt{Etudiant}, \texttt{Enseignant} et \texttt{AdminIT} ; l'agrégat
+\texttt{Stage} avec sa période, son statut et sa méthode \texttt{validatePeriod()} ; les six
+compositions (\texttt{etapes}, \texttt{avancements}, \texttt{reunions}, \texttt{observations},
+\texttt{livrables}, \texttt{historiqueStatuts}) ; les associations obligatoires vers
+\texttt{Etudiant}, \texttt{Enseignant} et \texttt{Entreprise} ; les énumérations
+\texttt{StageStatus}, \texttt{StageStepStatus} et \texttt{StageProgressStatus}.
+\textbf{Retenu parce que} \texttt{Stage} est la \textbf{racine d'agrégat} : ce qui n'a de sens
+qu'à l'intérieur d'un stage est détenu en composition, donc aucun orphelin ne peut subsister,
+tandis que les acteurs et l'entreprise, qui existent indépendamment, restent des associations.
+Les statuts énumérés interdisent la persistance d'une valeur illégale, et la règle de cohérence
+de période vit dans l'entité : aucun service ni contrôleur ne peut la contourner.
+
+\section{Classes --- couche application}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\textwidth]{classes-application.png}
+\caption{Diagramme de classes de la couche application (services, DTO, mapper)}
+\label{fig:classes-application}
+\end{figure}
+
+\textbf{Représenté} (figure~\ref{fig:classes-application}) : les contrats de service avec
+leurs signatures réelles, leurs implémentations Spring (\texttt{StageServiceImpl} et ses huit
+dépendances injectées, \texttt{StageProgressService}, \texttt{StageAccessService},
+\texttt{SecurityContextImpl}), les DTO (\texttt{StageCreateRequest},
+\texttt{StageProgressUpdateRequest}, \texttt{StageProgressDecisionRequest},
+\texttt{StageResponseDTO}, \texttt{ApiResponse<T>}) et le mapper MapStruct
+\texttt{StageResponseMapper}. \textbf{Retenu parce que} le contrat reste stable alors que
+l'implémentation évolue, et qu'un test peut fournir un double sans charger Spring. Les DTO
+séparent le modèle persisté du modèle transporté : une entité JPA et ses associations
+paresseuses ne fuient jamais dans une réponse JSON ni dans un modèle Thymeleaf, et changer le
+format d'API ne touche pas le métier.
+
+\section{Classes --- couche infrastructure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\textwidth]{classes-infrastructure.png}
+\caption{Diagramme de classes de la couche infrastructure (repositories, sécurité, stockage)}
+\label{fig:classes-infrastructure}
+\end{figure}
+
+\textbf{Représenté} (figure~\ref{fig:classes-infrastructure}) : les repositories et leurs
+requêtes dérivées réelles (\texttt{countByStatut}, \texttt{findByEtudiantId}, la détection de
+chevauchement \texttt{existsByEtudiantIdAnd\ldots}, \texttt{findByEmail}) ; la chaîne de
+sécurité (\texttt{SecurityConfig} et ses deux \texttt{SecurityFilterChain},
+\texttt{JwtAuthenticationFilter}, \texttt{JwtAuthenticationEntryPoint} pour le 401 JSON,
+\texttt{CustomAccessDeniedHandler} pour le 403 JSON, \texttt{JwtUtils},
+\texttt{UserDetailsServiceImpl}) ; le stockage derrière \texttt{IFileStorageService} /
+\texttt{LocalFileStorageServiceImpl} (\texttt{/app/uploads}) ; et \texttt{DatabaseSeeder}, un
+\texttt{CommandLineRunner} conditionné par \texttt{DEMO\_SEED\_PASSWORD}. \textbf{Retenu parce
+que} les requêtes dérivées évitent d'écrire du SQL pour tout ce qui est exprimable par
+convention --- seule la règle de non-chevauchement, qui compare des intervalles, exige une
+requête explicite --- et parce que le seeder conditionné garantit qu'\textbf{aucun mot de
+passe de démonstration n'est embarqué dans l'image ni dans le dépôt}.
+
+\section{Déploiement}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.66\textwidth]{deployment.png}
+\caption{Diagramme de déploiement de la stack Docker Compose}
+\label{fig:deploiement}
+\end{figure}
+
+\textbf{Représenté} (figure~\ref{fig:deploiement}) : les nœuds réellement démarrés par
+\texttt{compose.yaml} --- le poste client (navigateur consommant le bundle Angular et les pages
+Thymeleaf), le conteneur \texttt{frontend} (nginx 1.27-alpine, port publié 4200) servant les
+statiques et reverse-proxy \texttt{/api/}, \texttt{/web/} et \texttt{/ws-endpoint/} avec
+\texttt{Host \$http\_host}, le conteneur \texttt{backend} (eclipse-temurin-17-jre, 510
+$\rightarrow$ 8080, utilisateur non root \texttt{springapp}), le conteneur \texttt{db}
+(mysql:8.4) initialisé par Flyway V1, et les volumes nommés \texttt{mysql-data} et
+\texttt{uploads-data}. \textbf{Retenu parce que} nginx est l'unique point d'entrée : le
+navigateur ne parle qu'à un seul hôte, ce qui supprime les problèmes CORS et évite d'exposer le
+backend. L'en-tête \texttt{Host \$http\_host} (et non \texttt{\$host}) conserve le port publié,
+sans quoi les \texttt{sendRedirect()} produiraient des URL absolues pointant sur un port fermé
+--- défaut réellement rencontré et corrigé (annexe~\ref{ann:tests}). Les volumes nommés
+survivent à \texttt{docker compose down}.
+
+\section{Séquence --- parcours SSR}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[height=0.6\textheight,keepaspectratio]{sequence-ssr.png}
+\caption{Diagramme de séquence du parcours SSR Thymeleaf (chaîne 1, \texttt{/web/**})}
+\label{fig:seq-ssr}
+\end{figure}
+
+\textbf{Représenté} (figure~\ref{fig:seq-ssr}) : trois scénarios enchaînés --- l'ouverture de
+session (\texttt{GET /web/login} rendant le champ caché \texttt{\_csrf} et le cookie
+\texttt{JSESSIONID}, puis \texttt{POST /web/login} validé par \texttt{CsrfFilter} et
+\texttt{UsernamePasswordAuthenticationFilter}, répondant 302 vers \texttt{/web/stages}) ; la
+consultation (\texttt{GET /web/stages} $\rightarrow$ \texttt{IStageService.findMine}
+$\rightarrow$ SELECT paginé $\rightarrow$ rendu de \texttt{stages.html} portant un nouveau jeton
+\texttt{\_csrf}) ; le dépôt d'un avancement (\texttt{POST /web/stages/1/avancements}
+$\rightarrow$ \texttt{StageProgressService.submit} $\rightarrow$ INSERT $\rightarrow$ 302 de
+re-rendu). \textbf{Retenu parce que} ce diagramme rend visible ce que le code montre mal :
+d'où vient le jeton CSRF (champ caché régénéré à chaque rendu), qui authentifie réellement (la
+chaîne de filtres, pas le contrôleur), et que le POST suit le motif \textbf{Post/Redirect/Get},
+le navigateur ne rejouant jamais un formulaire d'écriture à l'actualisation. Aucune donnée
+métier ne reste côté client.
+
+\section{Séquence --- parcours CSR}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[height=0.6\textheight,keepaspectratio]{sequence-csr.png}
+\caption{Diagramme de séquence du parcours CSR Angular (chaîne 2, JWT stateless)}
+\label{fig:seq-csr}
+\end{figure}
+
+\textbf{Représenté} (figure~\ref{fig:seq-csr}) : le cycle de vie complet côté Angular ---
+démarrage de la SPA, absence de jeton dans \texttt{localStorage}, redirection
+\texttt{UrlTree /login} par \texttt{authGuard} ; la connexion (\texttt{POST /api/auth/login},
+endpoint \texttt{permitAll}, vérification BCrypt, \texttt{JwtUtils.generateToken}, réponse
+\texttt{ApiResponse\{token, user\}} stockée en \texttt{localStorage}) ; la consultation
+autorisée (\texttt{GET /api/stages/me} avec \texttt{Authorization: Bearer}, validation par
+\texttt{JwtAuthenticationFilter}, \texttt{findMine} paginé) ; le changement de statut
+(\texttt{PATCH /api/stages/1/statut} $\rightarrow$ \texttt{Stage.demarrer()} $\rightarrow$
+enregistrement du stage et de son \texttt{StageStatusHistory}). \textbf{Retenu parce que} les
+gardes Angular n'interviennent que pour choisir l'écran affiché : toute autorisation est
+re-vérifiée côté backend par \texttt{@PreAuthorize} et \texttt{IStageAccessService},
+conformément au guide qui interdit de traiter les gardes comme une frontière de sécurité. Le
+JWT stateless ne crée jamais de session, chaque requête re-validant le jeton, ce qui permet de
+répliquer le backend sans partage d'état.
+
+% ====================== CHAPITRE 4 : RÉALISATION =======================
+\chapter{Réalisation}
+\label{chap:real}
+
+\section{Contrats d'API du parcours de stage}
+
+Toutes les réponses sont enveloppées dans \texttt{ApiResponse<T>} (\texttt{data},
+\texttt{message}), ce qui donne au client un format commun de succès et d'erreur. Les listes
+importantes sont paginées (\texttt{Page<T>} Spring, \texttt{PageResponse} côté Angular) et
+filtrables (statut, entreprise active). Sept contrôleurs REST portent le parcours :
+\texttt{/api/entreprises} (classe entière réservée à \texttt{ADMIN\_IT}), \texttt{/api/stages},
+puis cinq sous-ressources \texttt{/api/stages/\{stageId\}/etapes}, \texttt{/avancements},
+\texttt{/reunions}, \texttt{/observations} et \texttt{/livrables}. Chaque méthode porte son
+\texttt{@PreAuthorize} : création et affectation à l'administrateur, soumissions à l'étudiant
+propriétaire, décisions à l'enseignant affecté, lecture aux trois rôles pour les stages
+auxquels l'utilisateur est lié. Le détail endpoint par endpoint est donné en
+annexe~\ref{ann:api}.
+
+\section{Parcours rendu côté serveur}
+
+Quatre routes Thymeleaf, toutes sous la chaîne 1, forment le parcours sans JavaScript :
+\texttt{GET /web/login}, \texttt{GET /web/stages}, \texttt{GET /web/stages/\{id\}} et
+\texttt{POST /web/stages/\{id\}/avancements}. Trois gabarits sont livrés
+(\texttt{login.html}, \texttt{stages.html}, \texttt{stage-detail.html}) avec leur feuille de
+style statique. La liste est limitée aux stages de l'utilisateur connecté ; le dépôt d'un
+avancement suit le motif Post/Redirect/Get ; un formulaire vide re-rend la page avec l'erreur
+et ne persiste rien.
+
+\section{Client Angular}
+\label{sec:angular}
+
+Le client est une SPA Angular 17.3 en composants \emph{standalone} avec signaux et chargement
+paresseux par \texttt{loadComponent}. Les routes livrées sont \texttt{/login}, \texttt{/stages},
+\texttt{/stages/:id}, \texttt{/entreprises} et \texttt{/users} ; la racine et toute route
+inconnue renvoient vers \texttt{/stages}. Les modèles et services HTTP reflètent les DTO de
+l'API sans inventer de propriété, et un intercepteur nettoie la session puis ramène à
+\texttt{/login} sur un 401.
+
+Une refonte d'interface a été menée en sus des exigences : barre de navigation haute en verre
+dépoli intégrant le sélecteur de thème clair/sombre, jetons de design en variables CSS avec
+thème sombre complet, transitions GSAP 3.15.1 (entrée de page, révélations en cascade, secousse
+élastique sur erreur de connexion) et iconographie \texttt{lucide-angular}. Ces modifications
+sont locales au dépôt \texttt{frontend} et n'étaient pas encore commitées à la date de
+rédaction (chapitre~\ref{chap:collab}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.74\textwidth]{ui-login-light.png}
+\caption{Écran de connexion du client Angular (thème clair)}
+\label{fig:ui-login}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.74\textwidth]{ui-app-entreprises.png}
+\caption{Écran des entreprises : cartes au format annuaire ; le thème sombre s'obtient par
+  simple bascule des jetons de design}
+\label{fig:ui-entreprises}
+\end{figure}
+
+\textbf{Note sur les captures.} Les figures~\ref{fig:ui-login} et~\ref{fig:ui-entreprises} ont
+été obtenues sur le client Angular lancé en local avec un jeu de données de démonstration
+injecté au niveau des appels d'API : elles attestent du rendu de l'interface, pas d'un état de
+la base MySQL. Les captures avec données réelles relèvent de la vidéo de démonstration.
+
+\section{Persistance}
+
+La base cible est MySQL 8.4. Le schéma est créé par la migration Flyway
+\texttt{V1\_\_initial\_schema.sql} (DDL MySQL explicite : \texttt{ENGINE=InnoDB},
+\texttt{enum(\ldots)}, \texttt{bit(1)}, interclassement \texttt{utf8mb4\_0900\_ai\_ci}),
+appliquée sur base vide ou baselinée sur une base existante non vide
+(\texttt{baseline-on-migrate=true}, \texttt{baseline-version=1}). Les index et contraintes
+utiles sont posés : clés étrangères, champs requis, unicité de \texttt{(stage\_id, ordre)} sur
+les étapes. Hibernate est en \texttt{validate} pour la livraison : il ne modifie jamais
+silencieusement le schéma. Les tables PFE ne sont ni supprimées ni réutilisées.
+
+\section{Validation et gestion des erreurs}
+
+La validation d'entrée repose sur Bean Validation dans les DTO de requête, complétée par les
+règles métier dans les services et les entités. Les erreurs sont traduites par
+\texttt{GlobalExceptionHandler} en réponses JSON cohérentes, avec un code issu de l'énumération
+\texttt{ErrorCode}. Les correspondances du tableau~\ref{tab:erreurs} sont celles réellement
+observées par les tests d'API.
+
+\begin{table}[htbp]
+\centering
+\caption{Correspondances erreur / statut HTTP vérifiées par les tests d'API}
+\label{tab:erreurs}
+\small
+\begin{tabularx}{\textwidth}{|X|l|}
+\hline
+\entete{Situation} & \entete{Réponse} \\
+\hline
+Champs obligatoires vides à la création d'une entreprise & 400 \texttt{VALIDATION\_FAILED} \\
+Requête sans jeton sur une route protégée & 401 \texttt{UNAUTHORIZED} \\
+Étudiant sur \texttt{/api/entreprises} ; tiers sur un stage & 403 \\
+Stage inconnu & 404 \\
+Période inversée à la création d'un stage & 400 \\
+Chevauchement avec un stage actif de l'étudiant & 409 \\
+Transition de statut illégale & 409 (\texttt{CONFLICT}) \\
+Correction demandée sans commentaire & 400 \\
+Requête SSR sans jeton CSRF & 403 (non réécrit en 401) \\
+\hline
+\end{tabularx}
+\end{table}
+
+% ===================== CHAPITRE 5 : COLLABORATION ======================
+\chapter{Collaboration GitHub}
+\label{chap:collab}
+
+\section{Organisation des dépôts}
+
+Le travail est réparti sur trois dépôts : un dépôt racine portant la documentation,
+l'intégration Docker Compose et les livrables UML et rapport
+(\texttt{MedAziz4/projet-PFA}), et deux dépôts imbriqués pour le code --- \texttt{backend/}
+(\texttt{jecem-ben-slama/InternshipManagerApplication}) et
+\texttt{frontend/internship-manager-frontend/} (\texttt{MedAziz4/frontend-pfa}).
+
+\texttt{develop} est la branche commune de chaque dépôt : toute branche de fonction en part et
+toute pull request la cible ; \texttt{main} ne reçoit que l'état livré, une fois les PR
+fusionnées. Les conventions sont écrites dans \texttt{CONTRIBUTING.md} : une PR par tranche
+cohérente et relisible, titre préfixé \texttt{feat:}, \texttt{fix:}, \texttt{chore:} ou
+\texttt{docs:}, description indiquant le but, les endpoints ou pages touchés et les tests
+exécutés, revue obligatoire par une personne autre que l'auteur, et ordre de fusion conseillé
+côté backend (métier, puis API, puis SSR), chaque tranche s'appuyant sur la précédente.
+
+\section{Répartition réelle du travail}
+
+La répartition suit les trois tranches proposées par l'énoncé. Le tableau~\ref{tab:branches}
+donne les branches et les commits \textbf{réellement présents} dans l'historique local au
+22 novembre 2026.
+
+\begin{table}[htbp]
+\centering
+\caption{Branches et commits réels par dépôt}
+\label{tab:branches}
+\small
+\begin{tabularx}{\textwidth}{|l|l|l|X|}
+\hline
+\entete{Dépôt} & \entete{Branche} & \entete{Commit} & \entete{Tranche livrée} \\
+\hline
+backend & \texttt{develop} & \texttt{2768357} & socle commun : artefacts de test et
+  téléversements ignorés, binaires retirés du suivi \\
+backend & \texttt{feature/metier-persistance-integration} & \texttt{d62bca7} & domaine
+  \texttt{Stage}, repositories, services, migrations Flyway, intégration Docker, tests \\
+backend & \texttt{feature/api-csr} & \texttt{389545d} & contrôleurs REST, DTO, gestion
+  d'erreurs JSON, tests d'API \\
+backend & \texttt{feature/ssr} & \texttt{6ab910e} & contrôleurs Thymeleaf, gabarits, chaîne
+  de filtres session, tests SSR \\
+backend & \texttt{wip/integration-locale} & \texttt{59a1d11} & fusion des trois tranches et
+  validation locale \\
+\hline
+frontend & \texttt{develop} & \texttt{0b7ee7a}, \texttt{bac4fa3} & dossiers IDE et artefacts
+  locaux ignorés \\
+frontend & \texttt{feature/csr-angular} & \texttt{f82e794} & écrans stages et entreprises,
+  gardes, tests, image nginx \\
+\hline
+racine & \texttt{develop} & \texttt{d545bb9} & assemblage des deux sous-dépôts \\
+racine & \texttt{feature/integration-docs} & \texttt{d86fa6b}, \texttt{5c0f18e} & compose,
+  modèle d'environnement, \texttt{CONTRIBUTING}, résultats de tests, UML, corps de PR \\
+\hline
+\end{tabularx}
+\end{table}
+
+L'historique antérieur du dépôt backend montre deux contributeurs réels (\texttt{jecem ben
+slama} et \texttt{essid med aziz}), avec une pull request déjà fusionnée sur le dépôt distant
+(\texttt{\#6}, branche \texttt{fixAziz}, commit de fusion \texttt{ac20ff6}). Les identités
+présentes dans l'historique sont donc celles des deux auteurs cités en page de garde ; la
+troisième place du groupe restera à matérialiser par ses propres commits lors de la publication
+décrite ci-dessous, plutôt que d'être déclarée sans preuve.
+
+\section{Pull requests : état réel}
+
+Les cinq PR sont préparées : branches coupées de \texttt{develop}, commits atomiques par
+tranche, corps rédigés dans \texttt{docs/collaboration/pr-bodies.md} avec les URL de
+comparaison pré-remplies. Elles portent respectivement sur le métier et la persistance, l'API
+CSR, le SSR, le client Angular et l'intégration documentaire racine.
+
+\textbf{À la date de rédaction de ce rapport, ces branches n'ont pas été publiées sur GitHub} :
+le choix a été fait de rester en local. Par conséquent aucun numéro de PR, aucun commentaire de
+revue et aucune résolution de conflit issus de ces cinq PR ne sont rapportés ici --- ils
+seraient inventés, ce que le guide interdit explicitement. Cette section sera complétée par les
+identifiants réels après publication. La seule fusion effectivement réalisée est locale : le
+commit \texttt{59a1d11} réunit les trois tranches backend dans \texttt{wip/integration-locale},
+sans conflit à résoudre, les trois branches touchant des fichiers disjoints par construction.
+De même, la refonte d'interface décrite à la section~\ref{sec:angular} est présente dans l'arbre
+de travail du dépôt \texttt{frontend} mais n'est pas encore commitée ; elle a vocation à être
+livrée sur une branche \texttt{feature/ui-redesign} dédiée.
+
+% ================== CHAPITRE 6 : TESTS ET DÉPLOIEMENT ==================
+\chapter{Tests et déploiement}
+\label{chap:tests}
+
+\section{Stratégie de test}
+
+Quatre niveaux, du plus rapide au plus proche du réel : \textbf{unitaire domaine} (règles d'état
+et de période sur les entités, sans dépendance) ; \textbf{unitaire service} (Mockito sur les
+interfaces, ce que l'inversion des dépendances rend possible sans démarrer Spring) ;
+\textbf{intégration repository} (\texttt{@DataJpaTest} sur H2 en mode MySQL, pour vérifier le
+SQL réellement généré, les contraintes et les cascades) ; \textbf{intégration HTTP}
+(\texttt{MockMvc} pour les parcours API et SSR, plus un second contexte en
+\texttt{RANDOM\_PORT} --- Tomcat embarqué --- pour le seul cas que \texttt{MockMvc} ne peut pas
+observer : le forward \texttt{ERROR} déclenché par \texttt{response.sendError()}). Côté client,
+les spécifications Karma portent sur le composant racine, \texttt{AuthService} et les deux
+gardes de navigation.
+
+\section{Résultats réellement obtenus}
+
+Résultats obtenus sur la machine de développement le \textbf{21 novembre 2026} : Windows 10
+(build 26200) x64, Oracle Java 21.0.12.1 LTS (build cible 17), Maven 3.9.16, Node.js 24.19.0 /
+npm 11.17.0, Angular CLI 17.3.17, Chrome Headless 157.
+
+\begin{table}[htbp]
+\centering
+\caption{Résultats des suites de tests}
+\label{tab:tests}
+\small
+\begin{tabularx}{\textwidth}{|l|c|c|X|}
+\hline
+\entete{Suite} & \entete{Tests} & \entete{Échecs} & \entete{Commande} \\
+\hline
+Backend & 119 & 0 & \texttt{mvn -B test} depuis \texttt{backend/}, BUILD SUCCESS en 35,3 s \\
+Frontend & 15 & 0 & \texttt{npx ng test --watch=false --browsers=ChromeHeadless}, 0,229 s \\
+\hline
+\end{tabularx}
+\end{table}
+
+La répartition backend est : 82 tests unitaires (domaine et services sous Mockito), 9 tests
+d'intégration repository, 18 tests d'API sous \texttt{MockMvc} avec jeton JWT, 14 tests de
+parcours SSR, 4 tests de routage des deux chaînes derrière Tomcat, 1 test de chargement du
+contexte, plus les tests de sécurité et de normalisation rattachés. Aucun test n'est ignoré.
+Les tests backend s'exécutent \textbf{sans MySQL, sans \texttt{.env} et sans accès réseau} :
+\texttt{src/test/resources/application.properties} remplace la configuration principale sur le
+classpath de test (H2 en mémoire en mode MySQL, Flyway désactivé car la migration V1 contient du
+DDL propre à MySQL, \texttt{ddl-auto=create-drop}, \texttt{server.port=0}, rappels et chatbot
+désactivés, healthcheck courrier désactivé).
+
+\section{Couverture, manques et défauts corrigés}
+
+Les manques sont déclarés plutôt que masqués : pas de tests de composants Angular (l'énoncé les
+rendait optionnels), pas de tests de bout en bout, aucune spécification automatisée sur les
+modules PFE, migration Flyway V1 non exécutée en test (sa validité MySQL n'est vérifiée qu'au
+démarrage réel du backend), WebSocket et envoi de courriel non testés, aucun seuil de couverture
+de code configuré.
+
+Cinq défauts réels ont été rencontrés puis corrigés, dont trois révélés uniquement par la
+validation en conteneur : le healthcheck \texttt{503 DOWN} dû au \texttt{MailHealthIndicator}
+qui sondait un SMTP volontairement absent ; le 403 d'un rejet CSRF sous \texttt{/web/**} réécrit
+en 401 par la chaîne JWT à cause du forward \texttt{ERROR} --- défaut invisible sous
+\texttt{MockMvc}, qui ne rejoue pas ce forward ; et la perte du port publié dans l'en-tête
+\texttt{Location} après \texttt{POST /web/login}, due à \texttt{proxy\_set\_header Host \$host}.
+Aucun ne subsiste dans la version remise. L'analyse complète des cinq défauts et la liste
+détaillée des non-couvertures figurent en annexe~\ref{ann:tests}.
+
+\section{Déploiement par Docker Compose}
+
+Un seul fichier \texttt{compose.yaml} reproduit la stack complète. L'ordre de démarrage est
+imposé par les healthchecks : \texttt{db} (\texttt{mysqladmin ping}) puis \texttt{backend}
+(\texttt{GET /actuator/health}, \texttt{start\_period} de 45 s) puis \texttt{frontend} (nginx).
+Le backend publie le port 510 vers son port interne 8080, le frontend le port 4200 vers son port
+80. Les données MySQL vivent dans le volume \texttt{mysql-data} et les fichiers téléversés dans
+\texttt{uploads-data} ; les deux survivent à \texttt{docker compose down}, mais pas à
+\texttt{down -v}. Les conteneurs sont en \texttt{restart: unless-stopped} et le backend tourne en
+utilisateur non root.
+
+\subsection{Gestion des secrets}
+
+Aucun secret réel n'apparaît dans \texttt{compose.yaml}, dans les \texttt{Dockerfile}, dans le
+code ou dans le dépôt : le fichier ne contient que des références \texttt{\$\{VAR\}} résolues
+depuis un \texttt{.env} local ignoré par Git et par les contextes de build Docker, avec la
+syntaxe \texttt{\$\{VAR:?message\}} pour \texttt{DB\_NAME}, \texttt{DB\_USER}, \texttt{DB\_PASS},
+\texttt{DB\_ROOT\_PASS} et \texttt{JWT\_SECRET} --- le démarrage échoue immédiatement si l'une
+manque. \texttt{JWT\_SECRET} doit être une chaîne aléatoire d'au moins 64 caractères et n'a
+aucun défaut. Les variables de courriel sont inertes par défaut
+(\texttt{MAIL\_SMTP\_AUTH=false}) et le chatbot est désactivé.
+
+Les trois rôles de démonstration sont \textbf{documentés sans secret réel} :
+\texttt{admin@iit.tn} (\texttt{ADMIN\_IT}), \texttt{teacher@iit.tn} (\texttt{ENSEIGNANT}) et
+\texttt{student@iit.tn} (\texttt{ETUDIANT}). Ces comptes ne sont créés par
+\texttt{DatabaseSeeder} que si \texttt{DEMO\_SEED\_PASSWORD} est renseigné dans \texttt{.env} ;
+sans lui, le backend journalise un avertissement et ne crée aucun compte. Pour une
+démonstration : renseigner la variable, relancer le service, se connecter, puis changer ce mot
+de passe. Pour un déploiement réel : la laisser vide et insérer l'administrateur initial en
+base --- \texttt{/api/auth/register} exigeant le rôle \texttt{ADMIN\_IT}, un premier
+administrateur est indispensable.
+
+\subsection{Installation et validation observée}
+
+{\small
+\begin{verbatim}
+cp .env.example .env      # puis remplacer TOUS les mots de passe et JWT_SECRET
+docker compose up --build
+\end{verbatim}
+\par}
+
+\noindent Accès obtenus : interface Angular sur \texttt{http://localhost:4200}, pages SSR sur
+\texttt{http://localhost:4200/web/login}, API proxifiée sur
+\texttt{http://localhost:4200/api/\ldots}, healthcheck backend sur
+\texttt{http://localhost:510/actuator/health}. Un lancement sans Docker est également documenté
+(\texttt{mvn spring-boot:run} côté backend, \texttt{npm ci} puis \texttt{npm start} côté
+frontend). La validation a porté sur le démarrage effectif des trois services dans l'ordre imposé
+par les healthchecks, sur l'état \texttt{UP} de \texttt{/actuator/health} après correction du
+défaut de healthcheck, sur l'application de la migration Flyway V1 sur une base vierge, et sur
+le passage des deux parcours à travers nginx --- y compris la conservation du port publié dans
+les redirections après correction du défaut correspondant.
+
+% ====================== CHAPITRE 7 : CONCLUSION ========================
+\chapter{Conclusion et limites connues}
+\label{chap:conclusion}
+
+\section{Bilan}
+
+Le parcours de stage en entreprise est livré de bout en bout : domaine et persistance avec
+migrations versionnées, services à règles centralisées, API REST sous JWT avec gestion d'erreurs
+cohérente, rendu serveur Thymeleaf protégé par session et CSRF, client Angular avec gardes de
+navigation, intégration Docker Compose reproductible, 119 tests backend et 15 spécifications
+Angular passants, sept diagrammes UML commentés et documentation d'installation. Les fonctions
+PFE antérieures ont été conservées comme module distinct, conformément à la règle de ne rien
+détruire.
+
+Les deux décisions d'architecture qui ont le plus servi sont la \textbf{séparation des deux
+chaînes de filtres} --- sans elle, CSRF aurait dû être désactivé globalement ou l'API aurait
+perdu son caractère stateless --- et la \textbf{concentration des autorisations dans
+\texttt{IStageAccessService}} --- sans elle, les règles auraient été écrites deux fois, une par
+rendu, et auraient divergé.
+
+\section{Limites connues}
+
+Plutôt que de revendiquer une fonction inachevée, les limites suivantes sont déclarées :
+
+\begin{itemize}[leftmargin=1.6em]
+  \item un stage est individuel (un étudiant, un encadrant, une entreprise) : pas de
+        co-encadrement ;
+  \item les dates prévisionnelles sont obligatoires et servent de référence au contrôle de
+        chevauchement ; les dates réelles ne les remplacent pas ;
+  \item les livrables de stage sont des URL : l'upload de fichiers
+        (\texttt{/api/files/upload}) appartient au module PFE et n'est pas branché sur
+        \texttt{Stage} ;
+  \item les rappels par courriel et les invitations \texttt{.ics} ciblent les affectations PFE,
+        pas les réunions de stage ; aucun courriel n'est réellement envoyé avec la
+        configuration par défaut ;
+  \item \texttt{DatabaseSeeder} rejoue à chaque démarrage des requêtes SQL de réparation de
+        l'héritage \texttt{utilisateurs} / \texttt{etudiants} / \texttt{enseignants} /
+        \texttt{admins} : elles sont idempotentes mais relèvent d'une migration ;
+  \item les gardes Angular masquent des écrans sans rien protéger ; le jeton JWT est conservé
+        dans \texttt{localStorage} et n'est pas rafraîchi ; les routes Angular inconnues
+        renvoient vers \texttt{/stages}, sans page 404 dédiée ;
+  \item le sous-dépôt \texttt{backend/} contient des fichiers qui n'auraient pas dû être
+        versionnés : journaux d'exécution, état Visual Studio (\texttt{.vs/}) et surtout des
+        fichiers téléversés par des utilisateurs (\texttt{backend/uploads/*.pdf},
+        \texttt{*.jpg}), susceptibles de contenir des données personnelles. Ils sont exclus des
+        images Docker mais \textbf{restent dans l'historique Git} : un
+        \texttt{git rm --cached} suivi d'un ajout au \texttt{.gitignore} est recommandé, et une
+        purge d'historique si ces documents sont sensibles ;
+  \item les cinq pull requests préparées ne sont pas encore publiées, et la refonte d'interface
+        n'est pas encore commitée (chapitre~\ref{chap:collab}).
+\end{itemize}
+
+\section{Perspectives}
+
+À court terme : publier les branches et les cinq PR avec leurs revues réelles, committer la
+refonte d'interface sur sa branche dédiée, purger l'historique des fichiers téléversés, ajouter
+des tests de composants Angular. À moyen terme : brancher l'upload de fichiers sur les livrables
+de stage, étendre les rappels aux réunions de stage, ajouter une page 404 et un rafraîchissement
+du jeton, et supporter le co-encadrement par une association \texttt{Stage} $\rightarrow$
+$0..n$ \texttt{Enseignant} avec rôle d'encadrant.
+
+% ============================== ANNEXES ================================
+\appendix
+\chapter{Commandes de reproduction}
+
+\section*{Tests}
+\addcontentsline{toc}{section}{Tests}
+{\small
+\begin{verbatim}
+cd backend
+mvn -B test                                   # suite complète (119 tests)
+mvn -B test -Dtest=StageServiceImplTest -DfailIfNoTests=false
+mvn -B test -Dtest=SecurityFilterChainRoutingIntegrationTest -DfailIfNoTests=false
+
+cd frontend/internship-manager-frontend
+npm ci
+CHROME_BIN="C:/Program Files/Google/Chrome/Application/chrome.exe" \
+  npx ng test --watch=false --browsers=ChromeHeadless     # 15 specs
+\end{verbatim}
+\par}
+
+\section*{Diagrammes UML}
+\addcontentsline{toc}{section}{Diagrammes UML}
+{\small
+\begin{verbatim}
+cd docs/uml
+java -jar ~/tools/plantuml.jar -tpng -o img -charset UTF-8 *.puml
+\end{verbatim}
+\par}
+
+\section*{Exploitation de la stack}
+\addcontentsline{toc}{section}{Exploitation de la stack}
+{\small
+\begin{verbatim}
+docker compose ps                  # état et santé des services
+docker compose logs -f backend     # journaux en continu
+docker compose down                # arrête et supprime les conteneurs, garde les volumes
+docker compose down -v             # supprime AUSSI les données (MySQL + uploads)
+docker compose build --no-cache    # reconstruit les images
+\end{verbatim}
+\par}
+
+\section*{Lancement local sans Docker}
+\addcontentsline{toc}{section}{Lancement local sans Docker}
+{\small
+\begin{verbatim}
+cd backend && mvn spring-boot:run        # http://localhost:510
+cd frontend/internship-manager-frontend  # second terminal
+npm ci && npm start                      # http://localhost:4200
+\end{verbatim}
+\par}
+
+\chapter{Couverture de test et défauts corrigés}
+\label{ann:tests}
+
+\section*{Ce qui n'est pas couvert}
+\addcontentsline{toc}{section}{Ce qui n'est pas couvert}
+
+\begin{itemize}[leftmargin=1.6em]
+  \item tests de composants Angular (\texttt{stage-list}, \texttt{stage-detail},
+        \texttt{entreprise-list}, \texttt{user-list}, \texttt{login}) : seuls le composant
+        racine, \texttt{AuthService} et les deux gardes sont testés ; l'énoncé rendait ces
+        tests optionnels (« si le temps le permet ») ;
+  \item tests de bout en bout : aucun outil e2e n'est configuré (\texttt{ng e2e} n'a pas de
+        builder) ;
+  \item modules PFE (sujets, candidatures, affectations, messagerie, fichiers, rendez-vous,
+        chatbot) : aucune spécification automatisée ;
+  \item Flyway : la migration \texttt{V1\_\_initial\_schema.sql} n'est pas exécutée par les
+        tests, puisqu'ils tournent sur H2 avec un schéma généré depuis les entités ; sa validité
+        MySQL n'est vérifiée qu'au démarrage réel du backend ;
+  \item WebSocket (\texttt{/ws-endpoint/**}) et envoi de courriel : non testés
+        (\texttt{app.reminders.enabled=false} et \texttt{openai.enabled=false} en test) ;
+  \item couverture de code : \texttt{karma-coverage} est installé mais aucun seuil n'est
+        configuré et \texttt{--code-coverage} n'a pas été exécuté.
+\end{itemize}
+
+\section*{Défauts rencontrés puis corrigés}
+\addcontentsline{toc}{section}{Défauts rencontrés puis corrigés}
+
+Consignés pour traçabilité ; aucun ne subsiste dans le résultat final.
+
+\begin{enumerate}[leftmargin=1.8em]
+  \item \textbf{Normalisation invisible en test unitaire.}
+        \texttt{StageProgressServiceTest.submitStoresDraftWithoutSubmissionDate} échouait sur
+        \verb|expected: <Semaine 3> but was: <  Semaine 3  >| : le retrait des blancs est
+        appliqué par un \texttt{@PrePersist} JPA, invisible dans un test unitaire pur avec
+        mocks. Corrigé en utilisant un intitulé non paddé dans le test unitaire et en déplaçant
+        l'assertion de normalisation dans
+        \texttt{StageRepositoryIntegrationTest.persistsAndNormalizesProgressDeclaration}.
+  \item \textbf{API de test mal employée.}
+        \texttt{StagePageControllerIntegrationTest.wrongPasswordReturnsToLoginPageWithError}
+        levait \texttt{IllegalArgumentException: 'values' must not be empty} :
+        \texttt{MockHttpServletRequestBuilder.param()} exige au moins une valeur. Corrigé en
+        \texttt{.param("error", "")}.
+  \item \textbf{Backend « unhealthy » dans Compose.} \texttt{/actuator/health} répondait
+        \texttt{503 DOWN} avec, toutes les 15 secondes, une \texttt{MailConnectException:
+        Couldn't connect to host, port: localhost, 1025} : le \texttt{MailHealthIndicator}
+        d'Actuator sondait un serveur SMTP volontairement non configuré. Corrigé par
+        \texttt{management.health.mail.enabled=false} et un
+        \texttt{management.endpoints.web.exposure.include} explicite. La même ligne a été
+        ajoutée à la configuration de test, qui présentait le même 503.
+  \item \textbf{403 réécrit en 401.} Tout POST sous \texttt{/web/**} répondait un 401 JSON au
+        lieu de son vrai statut : le rejet CSRF est signalé par
+        \texttt{response.sendError(403)}, ce qui fait faire à Tomcat un forward \texttt{ERROR}
+        vers \texttt{/error} ; ce forward repasse par \texttt{FilterChainProxy}, n'est pas
+        couvert par \texttt{securityMatcher("/web/**")} et tombait sur la chaîne JWT ---
+        anonyme, donc 401 \texttt{UNAUTHORIZED}, qui écrasait le 403. Corrigé en ajoutant
+        \texttt{.requestMatchers("/error").permitAll()} à la chaîne JWT.
+        \texttt{SecurityFilterChainRoutingIntegrationTest} verrouille ce comportement :
+        \textbf{MockMvc ne rejoue pas le forward \texttt{ERROR}} et laissait passer le défaut.
+  \item \textbf{Port perdu à la redirection.} Après \texttt{POST /web/login}, l'en-tête
+        \texttt{Location} valait \texttt{http://localhost/web/stages} au lieu de
+        \texttt{http://localhost:4200/web/stages} : \texttt{proxy\_set\_header Host \$host} dans
+        \texttt{nginx.conf} transmet le nom d'hôte sans le port, et \texttt{sendRedirect()}
+        reconstruit une URL absolue à partir de cet en-tête. Corrigé en
+        \texttt{Host \$http\_host} sur les trois blocs \texttt{location} proxifiés.
+\end{enumerate}
+
+\chapter{Contrat d'API du parcours de stage}
+\label{ann:api}
+
+Endpoints réellement livrés, avec le rôle exigé tel qu'il est écrit dans les annotations
+\texttt{@PreAuthorize}. Toutes les réponses sont enveloppées dans \texttt{ApiResponse<T>}.
+
+\begin{table}[htbp]
+\centering
+\caption{Endpoints REST du parcours de stage et routes SSR}
+\label{tab:endpoints}
+\small
+\begin{tabularx}{\textwidth}{|l|l|X|}
+\hline
+\entete{Méthode} & \entete{Chemin} & \entete{Rôle exigé et effet} \\
+\hline
+\multicolumn{3}{|l|}{\textbf{Entreprises --- \texttt{/api/entreprises} (classe entière : \texttt{ADMIN\_IT})}} \\
+\hline
+GET & \texttt{/} , \texttt{/\{id\}} & liste paginée (filtre \texttt{active}) / détail \\
+POST & \texttt{/} & création (201) \\
+PUT & \texttt{/\{id\}} & mise à jour \\
+PATCH & \texttt{/\{id\}/active} & activation / désactivation \\
+\hline
+\multicolumn{3}{|l|}{\textbf{Stages --- \texttt{/api/stages}}} \\
+\hline
+POST & \texttt{/} & \texttt{ADMIN\_IT} : affectation d'un stage (201, statut \texttt{PLANNED}) \\
+GET & \texttt{/me} & trois rôles : stages liés à l'utilisateur, paginés \\
+GET & \texttt{/\{id\}} & trois rôles : détail, accès vérifié \\
+GET & \texttt{/\{id\}/historique} & trois rôles : historique des statuts \\
+PATCH & \texttt{/\{id\}/statut} & \texttt{ADMIN\_IT} ou \texttt{ENSEIGNANT} : transition \\
+GET & \texttt{/statistiques} & \texttt{ADMIN\_IT} : agrégats globaux \\
+\hline
+\multicolumn{3}{|l|}{\textbf{Étapes --- \texttt{/api/stages/\{stageId\}/etapes}}} \\
+\hline
+GET & \texttt{/} & trois rôles \\
+POST & \texttt{/} & \texttt{ADMIN\_IT} : ajout d'une étape ordonnée \\
+POST & \texttt{/\{stepId\}/soumission} & \texttt{ETUDIANT} : soumission \\
+PATCH & \texttt{/\{stepId\}/decision} & \texttt{ENSEIGNANT} : validation ou correction \\
+\hline
+\multicolumn{3}{|l|}{\textbf{Avancements --- \texttt{/api/stages/\{stageId\}/avancements}}} \\
+\hline
+GET & \texttt{/} & trois rôles \\
+POST & \texttt{/} & \texttt{ETUDIANT} : brouillon ou déclaration transmise \\
+PUT & \texttt{/\{updateId\}} & \texttt{ETUDIANT} : modification d'un brouillon \\
+PATCH & \texttt{/\{updateId\}/decision} & \texttt{ENSEIGNANT} : décision \\
+\hline
+\multicolumn{3}{|l|}{\textbf{Réunions, observations, livrables --- \texttt{/api/stages/\{stageId\}/\ldots}}} \\
+\hline
+GET/POST & \texttt{/reunions} & lecture : trois rôles ; proposition : \texttt{ENSEIGNANT} ou
+  \texttt{ETUDIANT} \\
+PATCH & \texttt{/reunions/\{meetingId\}/status} & destinataire de la proposition \\
+GET/POST & \texttt{/observations} & lecture : trois rôles (filtrée par visibilité pour
+  l'étudiant) ; publication : \texttt{ENSEIGNANT} \\
+GET/POST & \texttt{/livrables} & lecture : trois rôles ; ajout : \texttt{ETUDIANT} \\
+\hline
+\multicolumn{3}{|l|}{\textbf{Rendu serveur --- \texttt{/web} (chaîne 1, session + CSRF)}} \\
+\hline
+GET & \texttt{/login} & public : formulaire de connexion \\
+GET & \texttt{/stages} , \texttt{/stages/\{id\}} & connecté : liste limitée aux stages liés,
+  détail \\
+POST & \texttt{/stages/\{id\}/avancements} & étudiant : dépôt puis redirection (PRG) \\
+\hline
+\end{tabularx}
+\end{table}
+
+\chapter{Variables d'environnement}
+
+\begin{table}[htbp]
+\centering
+\caption{Variables lues depuis \texttt{.env} (aucune valeur réelle dans le dépôt)}
+\label{tab:env}
+\small
+\begin{tabularx}{\textwidth}{|l|X|}
+\hline
+\entete{Variable} & \entete{Rôle} \\
+\hline
+\texttt{DB\_NAME}, \texttt{DB\_USER}, \texttt{DB\_PASS} & base applicative ; \texttt{DB\_USER}
+  est créé par l'image MySQL \\
+\texttt{DB\_ROOT\_PASS} & compte root du conteneur MySQL, utilisé par le healthcheck \\
+\texttt{JWT\_SECRET} & signature des jetons ; obligatoire, aucun défaut, $\geq$ 64 caractères \\
+\texttt{BACKEND\_PORT}, \texttt{FRONTEND\_PORT} & ports publiés sur l'hôte (défauts 510 et
+  4200) \\
+\texttt{MAIL\_*} & SMTP ; laissés inertes par défaut (\texttt{MAIL\_SMTP\_AUTH=false}) \\
+\texttt{OPENAI\_ENABLED}, \texttt{OPENAI\_API\_KEY} & chatbot, désactivé par défaut \\
+\texttt{DEMO\_SEED\_ENABLED} & création des comptes de démonstration au démarrage \\
+\texttt{DEMO\_SEED\_PASSWORD} & mot de passe de ces comptes ; vide = aucun compte créé \\
+\hline
+\end{tabularx}
+\end{table}
+
+\clearpage
+\pagestyle{empty}
+\end{document}
